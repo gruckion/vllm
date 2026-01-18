@@ -167,6 +167,100 @@ As an example, we can use to define a specific format of simplified SQL queries:
 
 See also: [full example](../examples/online_serving/structured_outputs.md)
 
+## GritQL Patterns (AST-Aware Code Generation)
+
+GritQL is a declarative query language for searching and modifying source code based on
+Abstract Syntax Trees (AST). vLLM supports GritQL patterns for structured code generation,
+which provides more powerful constraints than regex for code-related outputs.
+
+GritQL patterns use metavariables (prefixed with `$`) to represent parts of the code
+that the model should generate. For example:
+
+- `$name` - matches any expression and binds it to "name"
+- `$_` - wildcard that matches anything without binding
+- `$...args` - matches zero or more items (rest pattern)
+
+vLLM provides two GritQL backend modes:
+
+1. **EBNF Conversion** (`gritql`): Converts patterns to EBNF grammars for use with xgrammar
+2. **Native Mode** (`gritql-native`): Uses native pattern matching with Rust bindings for full GritQL expressiveness
+
+??? code "GritQL Example (JavaScript)"
+
+    ```python
+    completion = client.chat.completions.create(
+        model=model,
+        messages=[
+            {
+                "role": "user",
+                "content": "Generate a fetch API call that gets user data and handles the response",
+            }
+        ],
+        extra_body={
+            "structured_outputs": {
+                "gritql": "fetch($url).then($handler)",
+                "gritql_language": "javascript"
+            }
+        },
+    )
+    print(completion.choices[0].message.content)
+    # Output: fetch("/api/users").then(response => response.json())
+    ```
+
+??? code "GritQL Example (Python)"
+
+    ```python
+    completion = client.chat.completions.create(
+        model=model,
+        messages=[
+            {
+                "role": "user",
+                "content": "Generate a Python function that calculates the factorial",
+            }
+        ],
+        extra_body={
+            "structured_outputs": {
+                "gritql": "def $func_name($args):\n    $body",
+                "gritql_language": "python"
+            }
+        },
+    )
+    print(completion.choices[0].message.content)
+    ```
+
+??? code "GritQL Native Mode Example"
+
+    ```python
+    # Native mode provides full GritQL pattern matching
+    completion = client.chat.completions.create(
+        model=model,
+        messages=[
+            {
+                "role": "user",
+                "content": "Generate an async function that awaits a promise",
+            }
+        ],
+        extra_body={
+            "structured_outputs": {
+                "gritql": "async function $name($args) { $...body }",
+                "gritql_language": "javascript",
+                "gritql_native": True  # Use native Rust bindings
+            }
+        },
+    )
+    print(completion.choices[0].message.content)
+    ```
+
+Supported languages for GritQL patterns:
+
+- JavaScript, TypeScript
+- Python
+- Rust
+- Go
+- Java, C, C++
+- JSON, YAML
+- SQL, HTML, CSS
+
 ## Reasoning Outputs
 
 You can also use structured outputs with <project:#reasoning-outputs> for reasoning models.

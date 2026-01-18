@@ -45,6 +45,18 @@ class StructuredOutputsParams:
     whitespace_pattern: str | None = None
     structural_tag: str | None = None
 
+    # GritQL structured outputs - AST-aware code pattern matching
+    gritql: str | None = None
+    """GritQL pattern for AST-aware code generation constraints.
+    Example: `fetch($url).then($handler)` constrains output to match
+    the pattern with metavariables filled by the model."""
+    gritql_language: str | None = None
+    """Target programming language for GritQL pattern (e.g., 'javascript',
+    'python', 'typescript'). Required when gritql is specified."""
+    gritql_native: bool = False
+    """When True, uses native GritQL backend with Rust bindings for full
+    pattern matching. When False (default), converts patterns to EBNF grammar."""
+
     _backend: str | None = field(default=None, init=False)
     """CAUTION: Should only be set by Processor._validate_structured_output"""
     _backend_was_auto: bool = field(default=False, init=False)
@@ -60,6 +72,7 @@ class StructuredOutputsParams:
                 self.grammar is not None,
                 self.json_object is not None,
                 self.structural_tag is not None,
+                self.gritql is not None,
             ]
         )
         if count > 1:
@@ -71,6 +84,11 @@ class StructuredOutputsParams:
             raise ValueError(
                 "You must use one kind of structured outputs constraint "
                 f"but none are specified: {self.__dict__}"
+            )
+        # Validate gritql requires gritql_language
+        if self.gritql is not None and self.gritql_language is None:
+            raise ValueError(
+                "gritql_language is required when gritql pattern is specified"
             )
 
     def all_constraints_none(self) -> bool:
@@ -86,6 +104,7 @@ class StructuredOutputsParams:
                 "grammar",
                 "json_object",
                 "structural_tag",
+                "gritql",
             )
         )
 
@@ -101,6 +120,7 @@ class StructuredOutputsParams:
                 "choice",
                 "grammar",
                 "json_object",
+                "gritql",
             )
         )
 

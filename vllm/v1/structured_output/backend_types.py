@@ -23,6 +23,8 @@ class StructuredOutputOptions(enum.Enum):
     GRAMMAR = enum.auto()
     CHOICE = enum.auto()
     STRUCTURAL_TAG = enum.auto()
+    GRITQL = enum.auto()
+    GRITQL_NATIVE = enum.auto()
 
 
 StructuredOutputKey = tuple[StructuredOutputOptions, str]

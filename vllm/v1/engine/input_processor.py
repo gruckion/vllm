@@ -330,6 +330,18 @@ class InputProcessor:
                     "backends or tokenizer_mode='hf' instead."
                 )
             validate_structured_output_request_lm_format_enforcer(params)
+        elif backend == "gritql":
+            # GritQL backend (EBNF conversion)
+            from vllm.v1.structured_output.backend_gritql import (
+                validate_gritql_grammar,
+            )
+            validate_gritql_grammar(params)
+        elif backend == "gritql-native":
+            # Native GritQL backend
+            from vllm.v1.structured_output.backend_gritql_native import (
+                validate_gritql_native_grammar,
+            )
+            validate_gritql_native_grammar(params)
         else:
             # NOTE: backend must be "auto" here, because we have
             # checked supported_backends above.

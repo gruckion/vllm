@@ -145,6 +145,24 @@ class StructuredOutputManager:
                     tokenizer=self.tokenizer,
                     vocab_size=vocab_size,
                 )
+            elif backend == "gritql":
+                from vllm.v1.structured_output.backend_gritql import GritQLBackend
+
+                self.backend = GritQLBackend(
+                    self.vllm_config,
+                    tokenizer=self.tokenizer,
+                    vocab_size=vocab_size,
+                )
+            elif backend == "gritql-native":
+                from vllm.v1.structured_output.backend_gritql_native import (
+                    NativeGritQLBackend,
+                )
+
+                self.backend = NativeGritQLBackend(
+                    self.vllm_config,
+                    tokenizer=self.tokenizer,
+                    vocab_size=vocab_size,
+                )
             else:
                 raise ValueError(f"Unsupported structured output backend: {backend}")
 

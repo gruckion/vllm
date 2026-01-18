@@ -88,4 +88,13 @@ def get_structured_output_key(params: StructuredOutputsParams) -> StructuredOutp
         return StructuredOutputOptions.GRAMMAR, params.grammar
     if params.structural_tag is not None:
         return StructuredOutputOptions.STRUCTURAL_TAG, params.structural_tag
+    if params.gritql is not None:
+        gritql_key = json.dumps({
+            "pattern": params.gritql,
+            "language": params.gritql_language,
+            "native": params.gritql_native
+        })
+        if params.gritql_native:
+            return StructuredOutputOptions.GRITQL_NATIVE, gritql_key
+        return StructuredOutputOptions.GRITQL, gritql_key
     raise ValueError("No valid structured output parameter found")
