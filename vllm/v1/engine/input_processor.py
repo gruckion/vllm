@@ -37,6 +37,7 @@ from vllm.v1.structured_output.backend_outlines import (
     validate_structured_output_request_outlines,
 )
 from vllm.v1.structured_output.backend_xgrammar import validate_xgrammar_grammar
+from vllm.v1.structured_output.backend_gritql import validate_gritql_grammar
 
 logger = init_logger(__name__)
 
@@ -330,6 +331,9 @@ class InputProcessor:
                     "backends or tokenizer_mode='hf' instead."
                 )
             validate_structured_output_request_lm_format_enforcer(params)
+        elif backend == "gritql":
+            # GritQL backend for AST-aware code generation
+            validate_gritql_grammar(params)
         else:
             # NOTE: backend must be "auto" here, because we have
             # checked supported_backends above.

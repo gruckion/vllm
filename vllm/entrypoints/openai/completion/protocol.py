@@ -325,12 +325,12 @@ class CompletionRequest(OpenAIBaseModel):
         structured_outputs_kwargs = data["structured_outputs"]
         count = sum(
             structured_outputs_kwargs.get(k) is not None
-            for k in ("json", "regex", "choice")
+            for k in ("json", "regex", "choice", "gritql")
         )
         if count > 1:
             raise VLLMValidationError(
                 "You can only use one kind of constraints for structured "
-                "outputs ('json', 'regex' or 'choice').",
+                "outputs ('json', 'regex', 'choice', or 'gritql').",
                 parameter="structured_outputs",
             )
         return data

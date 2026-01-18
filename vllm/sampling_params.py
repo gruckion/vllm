@@ -38,6 +38,13 @@ class StructuredOutputsParams:
     choice: list[str] | None = None
     grammar: str | None = None
     json_object: bool | None = None
+    gritql: str | None = None
+    """GritQL pattern for AST-aware code generation constraints.
+    Example: `fetch($url).then($handler)` constrains output to match
+    the pattern with metavariables filled by the model."""
+    gritql_language: str | None = None
+    """Target programming language for GritQL pattern (e.g., 'javascript',
+    'python', 'typescript'). Required when gritql is specified."""
     # These are other options that can be set.
     disable_fallback: bool = False
     disable_any_whitespace: bool = False
@@ -60,6 +67,7 @@ class StructuredOutputsParams:
                 self.grammar is not None,
                 self.json_object is not None,
                 self.structural_tag is not None,
+                self.gritql is not None,
             ]
         )
         if count > 1:
@@ -71,6 +79,13 @@ class StructuredOutputsParams:
             raise ValueError(
                 "You must use one kind of structured outputs constraint "
                 f"but none are specified: {self.__dict__}"
+            )
+        # Validate gritql_language is provided when gritql is specified
+        if self.gritql is not None and self.gritql_language is None:
+            raise ValueError(
+                "gritql_language must be specified when using gritql constraint. "
+                "Supported languages: javascript, typescript, python, go, rust, "
+                "java, c, cpp, json, yaml, sql, html, css"
             )
 
     def all_constraints_none(self) -> bool:
@@ -86,6 +101,7 @@ class StructuredOutputsParams:
                 "grammar",
                 "json_object",
                 "structural_tag",
+                "gritql",
             )
         )
 
@@ -101,6 +117,7 @@ class StructuredOutputsParams:
                 "choice",
                 "grammar",
                 "json_object",
+                "gritql",
             )
         )
 

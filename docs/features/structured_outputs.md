@@ -167,6 +167,114 @@ As an example, we can use to define a specific format of simplified SQL queries:
 
 See also: [full example](../examples/online_serving/structured_outputs.md)
 
+## GritQL Patterns (Code Generation)
+
+GritQL is a query language for searching and modifying source code. vLLM supports using GritQL patterns as structured output constraints for AST-aware code generation.
+
+Unlike regex, GritQL understands code structure, making it ideal for generating syntactically valid code that matches a specific pattern.
+
+### Why GritQL over Regex?
+
+| Feature | Regex | GritQL |
+|---------|-------|--------|
+| Nested structures | Fails on `func(nested())` | Works correctly |
+| Comments | Must handle manually | Automatically ignored |
+| String contents | May match incorrectly | Structure-aware |
+| Language awareness | None | Multi-language support |
+
+### Supported Languages
+
+- JavaScript / TypeScript
+- Python
+- Go
+- Rust
+- Java
+- C / C++
+- JSON
+- YAML
+- SQL
+- HTML / CSS
+
+### Example Usage
+
+??? code
+
+    ```python
+    from openai import OpenAI
+    client = OpenAI(
+        base_url="http://localhost:8000/v1",
+        api_key="-",
+    )
+    model = client.models.list().data[0].id
+
+    # Generate a fetch call with promise chain
+    completion = client.chat.completions.create(
+        model=model,
+        messages=[
+            {
+                "role": "user",
+                "content": "Write a fetch call to get user data from /api/users with error handling",
+            }
+        ],
+        extra_body={
+            "structured_outputs": {
+                "gritql": "`fetch($url).then($handler).catch($error)`",
+                "gritql_language": "javascript"
+            }
+        },
+    )
+    print(completion.choices[0].message.content)
+    # Output will match: fetch(<url>).then(<handler>).catch(<error>)
+    ```
+
+### Pattern Syntax
+
+GritQL patterns use:
+
+- **Backticks** to wrap code patterns: `` `console.log($msg)` ``
+- **Metavariables** (`$name`) as placeholders the model fills
+- **Anonymous metavariables** (`$_`) for parts you don't need to reference
+- **Spread metavariables** (`$...body`) for zero or more items
+
+### More Examples
+
+Python class definition:
+
+```python
+structured_outputs={
+    "gritql": "`class $name:\n    def __init__(self, $params):\n        $body`",
+    "gritql_language": "python"
+}
+```
+
+SQL query:
+
+```python
+structured_outputs={
+    "gritql": "`SELECT $columns FROM $table WHERE $condition`",
+    "gritql_language": "sql"
+}
+```
+
+Go function:
+
+```python
+structured_outputs={
+    "gritql": "`func $name($params) $return { $body }`",
+    "gritql_language": "go"
+}
+```
+
+### Backend Configuration
+
+To use GritQL, ensure the backend is configured:
+
+```bash
+vllm serve <model> --structured-outputs-config.backend gritql
+```
+
+Or let vLLM auto-select by using `auto` (default) - it will use the GritQL backend when a `gritql` constraint is specified.
+
 ## Reasoning Outputs
 
 You can also use structured outputs with <project:#reasoning-outputs> for reasoning models.
@@ -311,6 +419,7 @@ The main available options inside `StructuredOutputsParams` are:
 - `choice`
 - `grammar`
 - `structural_tag`
+- `gritql` (with `gritql_language`)
 
 These parameters can be used in the same way as the parameters from the Online
 Serving examples above. One example for the usage of the `choice` parameter is
